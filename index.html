@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYKRO — 3-Finger Soft Gripper Robotic Arm (360° Interactive Prototype)</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        /* Compact Header */
+        header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            z-index: 10;
+        }
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background-color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand-title {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+        }
+        .brand-title span {
+            color: #1b75d0;
+        }
+        .badge-version {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background-color: #e0f2fe;
+            color: #075985;
+            border: 1px solid #bae6fd;
+        }
+        .brand-sub {
+            font-size: 11.5px;
+            color: #64748b;
+        }
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn {
+            border: none;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-primary {
+            background-color: #1b75d0;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(27, 117, 208, 0.25);
+        }
+        .btn-primary:hover {
+            background-color: #0f4c9c;
+        }
+        .btn-accent {
+            background-color: #ea580c;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(234, 88, 12, 0.25);
+        }
+        .btn-accent:hover {
+            background-color: #c2410c;
+        }
+        .btn-secondary {
+            background-color: #f8fafc;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #6ee7b7;
+            animation: pulseAnim 1.4s infinite;
+        }
+        .pulse-dot.paused {
+            background-color: #fcd34d;
+            animation: none;
+        }
+        @keyframes pulseAnim {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.3); }
+        }
+
+        /* Compact 7-Step Working Flow Strip */
+        .workflow-bar {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 7px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .workflow-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .workflow-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+        }
+        .workflow-dir {
+            font-size: 11px;
+            font-weight: 700;
+            color: #0f4c9c;
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+        @media (min-width: 780px) {
+            .workflow-steps {
+                grid-template-columns: repeat(7, 1fr);
+            }
+        }
+        .step-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 5px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            transition: all 0.15s ease;
+        }
+        .step-card.done {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .step-card.active {
+            background-color: #0f172a;
+            border-color: #1b75d0;
+            box-shadow: 0 2px 8px rgba(27, 117, 208, 0.25);
+        }
+        .step-num {
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #64748b;
+        }
+        .step-card.done .step-num {
+            color: #15803d;
+        }
+        .step-card.active .step-num {
+            color: #38bdf8;
+        }
+        .step-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: #1e293b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .step-card.active .step-name {
+            color: #ffffff;
+        }
+
+        /* Main Workspace */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 1540px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 14px;
+            gap: 14px;
+        }
+        @media (min-width: 960px) {
+            main {
+                flex-direction: row;
+                padding: 16px 18px;
+            }
+        }
+        .viewport-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .svg-stage-card {
+            position: relative;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            aspect-ratio: 960 / 580;
+            min-height: 360px;
+        }
+        svg#roboSvg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: grab;
+        }
+        svg#roboSvg:active {
+            cursor: grabbing;
+        }
+
+        /* Compact Telemetry Overlay */
+        .hud-box {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: rgba(15, 23, 42, 0.92);
+            color: #ffffff;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(51, 65, 85, 0.95);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+            width: 235px;
+        }
+        .hud-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 5px;
+            margin-bottom: 6px;
+        }
+        .hud-title {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #38bdf8;
+        }
+        .hud-status {
+            font-size: 9.5px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background-color: rgba(16, 185, 129, 0.22);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .hud-status.manual {
+            background-color: rgba(245, 158, 11, 0.22);
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+        .hud-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 3px 10px;
+            font-size: 11px;
+        }
+        .hud-label {
+            color: #94a3b8;
+        }
+        .hud-val {
+            text-align: right;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+        .hud-val.yaw {
+            color: #38bdf8;
+        }
+        .hud-val.pressure {
+            color: #fb923c;
+        }
+
+        /* Drag Hint */
+        .drag-hint {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background-color: rgba(255, 255, 255, 0.94);
+            padding: 6px 11px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #475569;
+            pointer-events: none;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        @media (min-width: 680px) {
+            .drag-hint {
+                display: flex;
+            }
+        }
+
+        /* Object Selector Strip */
+        .object-bar {
+            background-color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .object-bar-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+        }
+        .object-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .obj-btn {
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            color: #334155;
+            padding: 6px 10px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .obj-btn:hover {
+            background-color: #e2e8f0;
+        }
+        .obj-btn.active {
+            background-color: #1b75d0;
+            color: #ffffff;
+            border-color: #1b75d0;
+            box-shadow: 0 1px 4px rgba(27, 117, 208, 0.3);
+        }
+
+        /* Right Sidebar Controls */
+        aside {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        @media (min-width: 960px) {
+            aside {
+                width: 325px;
+                flex-shrink: 0;
+            }
+        }
+        .control-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .card-sub {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .mode-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background-color: #f0f9ff;
+            color: #0f4c9c;
+            border: 1px solid #bae6fd;
+        }
+        .mode-badge.manual {
+            background-color: #fffbeb;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .slider-group.divider {
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .slider-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .slider-val {
+            color: #1b75d0;
+        }
+        .slider-val.orange {
+            color: #ea580c;
+        }
+        .quick-angles {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            margin-top: 3px;
+        }
+        .angle-chip {
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #334155;
+            border-radius: 7px;
+            padding: 4px 0;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .angle-chip:hover {
+            background-color: #e0f2fe;
+            border-color: #1b75d0;
+            color: #0f4c9c;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #cbd5e1;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #1b75d0;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            margin-top: -5px;
+        }
+        input[type=range]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #cbd5e1;
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #1b75d0;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        .info-card {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            border: 1px solid #1e293b;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .info-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #38bdf8;
+        }
+        .info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 11.5px;
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+        .info-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+        }
+        .check-icon {
+            color: #34d399;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header>
+        <div class="brand-wrap">
+            <div class="brand-logo">
+                <svg viewBox="0 0 40 40" width="26" height="26">
+                    <circle cx="20" cy="20" r="12" fill="none" stroke="#1b75d0" stroke-width="3.5" stroke-dasharray="60 15"/>
+                    <path d="M11 29 L29 11 M23 11 L29 11 L29 17" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-title-row">
+                    <h1 class="brand-title">SYKR<span>Ø</span></h1>
+                    <span class="badge-version">Native SVG 360° Prototype</span>
+                </div>
+                <p class="brand-sub">3-Finger Soft Gripper Robotic Arm • Full 360° Turntable &amp; Pick-and-Place</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button id="btnPickPlace" class="btn btn-primary">
+                <span id="demoPulse" class="pulse-dot"></span>
+                <span>360° Pick &amp; Place</span>
+            </button>
+            <button id="btnSpin360" class="btn btn-secondary">
+                ↻ 360° Continuous Spin
+            </button>
+            <button id="btnPause" class="btn btn-secondary">
+                Pause
+            </button>
+            <button id="btnSpeed" class="btn btn-secondary mono">
+                1x
+            </button>
+            <button id="btnReset" class="btn btn-secondary">
+                Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- 7-Step Working Flow Bar -->
+    <section class="workflow-bar" aria-label="7-Step Pick and Place Working Flow">
+        <div class="workflow-header">
+            <span class="workflow-title">⚙ 360° Turntable Pick &amp; Place Sequence</span>
+            <span id="workflowDirection" class="workflow-dir mono">Cycle: Station A (0°) → Station B (90°)</span>
+        </div>
+        <div class="workflow-steps" id="workflowSteps">
+            <div class="step-card active" data-phase="0">
+                <span class="step-num mono">01 • READY</span>
+                <span class="step-name">Hover Above</span>
+            </div>
+            <div class="step-card" data-phase="1">
+                <span class="step-num mono">02 • DESCEND</span>
+                <span class="step-name">Lower to Pad</span>
+            </div>
+            <div class="step-card" data-phase="2">
+                <span class="step-num mono">03 • GRASP</span>
+                <span class="step-name">Soft Grip (kPa)</span>
+            </div>
+            <div class="step-card" data-phase="3">
+                <span class="step-num mono">04 • LIFT</span>
+                <span class="step-name">Raise Object</span>
+            </div>
+            <div class="step-card" data-phase="4">
+                <span class="step-num mono">05 • ROTATE</span>
+                <span class="step-name">360° Yaw Sweep</span>
+            </div>
+            <div class="step-card" data-phase="5">
+                <span class="step-num mono">06 • PLACE</span>
+                <span class="step-name">Lower &amp; Release</span>
+            </div>
+            <div class="step-card" data-phase="6">
+                <span class="step-num mono">07 • RETRACT</span>
+                <span class="step-name">Return Home</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main>
+        <div class="viewport-col">
+            <div class="svg-stage-card">
+                <!-- NATIVE INLINE SVG: Guaranteed immediate rendering on Frame 1 -->
+                <svg id="roboSvg" viewBox="0 0 960 580" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Studio Wall & Workbench Gradients -->
+                        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#f8fafc"/>
+                            <stop offset="100%" stop-color="#e2e8f0"/>
+                        </linearGradient>
+                        <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#edd1b0"/>
+                            <stop offset="35%" stop-color="#deb386"/>
+                            <stop offset="100%" stop-color="#c38e5c"/>
+                        </linearGradient>
+                        <!-- SYKRO Royal Blue 3D-Printed Link Gradients -->
+                        <linearGradient id="blueDrumGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#0f4c9c"/>
+                            <stop offset="32%" stop-color="#3b9eff"/>
+                            <stop offset="70%" stop-color="#1b75d0"/>
+                            <stop offset="100%" stop-color="#0b3a78"/>
+                        </linearGradient>
+                        <linearGradient id="armBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#4da6ff"/>
+                            <stop offset="30%" stop-color="#1b75d0"/>
+                            <stop offset="85%" stop-color="#0f4c9c"/>
+                            <stop offset="100%" stop-color="#0a356e"/>
+                        </linearGradient>
+                        <linearGradient id="motorDarkGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#334155"/>
+                            <stop offset="50%" stop-color="#1e293b"/>
+                            <stop offset="100%" stop-color="#090d16"/>
+                        </linearGradient>
+                        <!-- Object Gradients -->
+                        <radialGradient id="pinkBallGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#ffb3ce"/>
+                            <stop offset="55%" stop-color="#ff5c93"/>
+                            <stop offset="100%" stop-color="#be185d"/>
+                        </radialGradient>
+                        <radialGradient id="eggGrad" cx="35%" cy="28%" r="72%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="60%" stop-color="#f7ebd8"/>
+                            <stop offset="100%" stop-color="#d2b997"/>
+                        </radialGradient>
+                        <radialGradient id="yellowBallGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="55%" stop-color="#eab308"/>
+                            <stop offset="100%" stop-color="#a16207"/>
+                        </radialGradient>
+                        <radialGradient id="tomatoGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fca5a5"/>
+                            <stop offset="50%" stop-color="#dc2626"/>
+                            <stop offset="100%" stop-color="#7f1d1d"/>
+                        </radialGradient>
+                        <linearGradient id="carRedGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#f87171"/>
+                            <stop offset="50%" stop-color="#dc2626"/>
+                            <stop offset="100%" stop-color="#991b1b"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- 1. Studio Wall & Wooden Workbench -->
+                    <rect x="0" y="0" width="960" height="345" fill="url(#wallGrad)"/>
+                    <rect x="0" y="342" width="960" height="238" fill="url(#woodGrad)"/>
+                    <line x1="0" y1="342" x2="960" y2="342" stroke="#b07a49" stroke-width="3"/>
+
+                    <!-- 2. 360-Degree Turntable Protractor Ring on Workbench (Center = 435, 425) -->
+                    <g id="turntableProtractor">
+                        <!-- Outer Station Orbit Ellipse (rx=185, ry=78) -->
+                        <ellipse cx="435" cy="425" rx="185" ry="78" fill="rgba(27, 117, 208, 0.04)" stroke="rgba(27, 117, 208, 0.35)" stroke-width="2" stroke-dasharray="7 5"/>
+                        <!-- Inner Compass Ring (rx=115, ry=48) -->
+                        <ellipse cx="435" cy="425" rx="115" ry="48" fill="none" stroke="rgba(15, 23, 42, 0.18)" stroke-width="1.5"/>
+
+                        <!-- Degree Markers around 360° -->
+                        <g font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">
+                            <text x="564" y="429">0°</text>
+                            <text x="526" y="464">45°</text>
+                            <text x="435" y="485">90°</text>
+                            <text x="344" y="464">135°</text>
+                            <text x="304" y="429">180°</text>
+                            <text x="344" y="391">225°</text>
+                            <text x="435" y="372">270°</text>
+                            <text x="526" y="391">315°</text>
+                        </g>
+
+                        <!-- Live Rotating Yaw Indicator Needle -->
+                        <line id="yawNeedle" x1="435" y1="425" x2="620" y2="425" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle id="yawNeedleTip" cx="620" cy="425" r="4.5" fill="#ea580c"/>
+                    </g>
+
+                    <!-- 3. Four Radial Station Pads (0°, 90°, 180°, 270°) -->
+                    <g id="stationPads">
+                        <!-- Station C (180° - Left) -->
+                        <g transform="translate(250, 425)">
+                            <ellipse cx="0" cy="0" rx="28" ry="12" fill="rgba(15,23,42,0.08)" stroke="#16a34a" stroke-width="2"/>
+                            <ellipse cx="0" cy="0" rx="6" ry="2.5" fill="#16a34a"/>
+                            <rect x="-32" y="14" width="64" height="16" rx="4" fill="#0f172a"/>
+                            <text x="0" y="25" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">C (180°)</text>
+                        </g>
+                        <!-- Station D (270° - Back/Top) -->
+                        <g transform="translate(435, 347)">
+                            <ellipse cx="0" cy="0" rx="26" ry="10.5" fill="rgba(15,23,42,0.08)" stroke="#9333ea" stroke-width="2"/>
+                            <ellipse cx="0" cy="0" rx="5.5" ry="2.2" fill="#9333ea"/>
+                            <rect x="-32" y="-27" width="64" height="16" rx="4" fill="#0f172a"/>
+                            <text x="0" y="-16" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">D (270°)</text>
+                        </g>
+                        <!-- Station B (90° - Front/Bottom) -->
+                        <g transform="translate(435, 503)">
+                            <ellipse cx="0" cy="0" rx="30" ry="12.5" fill="rgba(15,23,42,0.08)" stroke="#ea580c" stroke-width="2"/>
+                            <ellipse cx="0" cy="0" rx="6.5" ry="2.8" fill="#ea580c"/>
+                            <rect x="-32" y="15" width="64" height="16" rx="4" fill="#0f172a"/>
+                            <text x="0" y="26" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">B (90°)</text>
+                        </g>
+                        <!-- Station A (0° - Right) -->
+                        <g transform="translate(620, 425)">
+                            <ellipse cx="0" cy="0" rx="28" ry="12" fill="rgba(15,23,42,0.08)" stroke="#1b75d0" stroke-width="2"/>
+                            <ellipse cx="0" cy="0" rx="6" ry="2.5" fill="#1b75d0"/>
+                            <rect x="-32" y="14" width="64" height="16" rx="4" fill="#0f172a"/>
+                            <text x="0" y="25" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">A (0°)</text>
+                        </g>
+                    </g>
+
+                    <!-- 4. Side Arduino Uno + Breadboard + Battery Pack + Jumper Wires -->
+                    <g id="arduinoSetup" transform="translate(755, 468)">
+                        <!-- Servo Harness Wires from Base -->
+                        <path d="M -255 -40 C -165 -12, -85 -22, -25 -6" fill="none" stroke="#ef4444" stroke-width="2.2"/>
+                        <path d="M -255 -37 C -165 -9, -85 -19, -20 -4" fill="none" stroke="#f97316" stroke-width="2.2"/>
+                        <path d="M -255 -34 C -165 -6, -85 -16, -15 -2" fill="none" stroke="#eab308" stroke-width="2.2"/>
+                        <path d="M -255 -31 C -165 -3, -85 -13, -10 0" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+
+                        <!-- Black Battery Pack -->
+                        <rect x="65" y="-28" width="68" height="22" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                        <path d="M 133 -18 Q 160 -16 185 -12" fill="none" stroke="#dc2626" stroke-width="2"/>
+                        <path d="M 133 -14 Q 160 -12 185 -8" fill="none" stroke="#0f172a" stroke-width="2"/>
+
+                        <!-- White Breadboard -->
+                        <ellipse cx="45" cy="14" rx="75" ry="12" fill="rgba(15,23,42,0.2)"/>
+                        <rect x="-25" y="-10" width="135" height="26" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                        <line x1="-18" y1="3" x2="102" y2="3" stroke="#e2e8f0" stroke-width="1.5"/>
+
+                        <!-- Blue Arduino Uno Board -->
+                        <rect x="-2" y="-18" width="88" height="15" rx="3" fill="#0369a1" stroke="#075985" stroke-width="1"/>
+                        <rect x="74" y="-23" width="14" height="10" rx="1.5" fill="#94a3b8"/>
+                        <rect x="22" y="-21" width="28" height="6" rx="1" fill="#0f172a"/>
+                        <circle id="arduinoLed" cx="62" cy="-14" r="2.2" fill="#22c55e"/>
+
+                        <!-- Colorful Jumper Wire Loops -->
+                        <path d="M -10 -4 C -10 -28, 14 -28, 14 -10" fill="none" stroke="#ef4444" stroke-width="2"/>
+                        <path d="M -2 -4 C -2 -33, 24 -33, 24 -10" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                        <path d="M 18 -4 C 18 -29, 44 -29, 44 -10" fill="none" stroke="#10b981" stroke-width="2"/>
+                        <path d="M 32 -4 C 32 -25, 56 -25, 56 -10" fill="none" stroke="#1b75d0" stroke-width="2"/>
+                    </g>
+
+                    <!-- 5. Dynamic Depth-Sorted Container for Base, Arm, Gripper, and Object -->
+                    <!-- Back-Arm Layer (rendered behind base when yaw is in 195°..345°) -->
+                    <g id="armBackLayer"></g>
+
+                    <!-- Rotating Base & Dual NEMA-17 Stepper Assembly -->
+                    <g id="baseAssembly" transform="translate(435, 425)">
+                        <!-- Base Ground Shadow -->
+                        <ellipse cx="0" cy="6" rx="84" ry="30" fill="rgba(15, 23, 42, 0.25)"/>
+
+                        <!-- Heavy Black Mounting Flange + 4 Corner Bolts -->
+                        <ellipse cx="0" cy="2" rx="76" ry="26" fill="#0f172a"/>
+                        <rect x="-76" y="-12" width="152" height="14" fill="#1e293b"/>
+                        <ellipse cx="0" cy="-12" rx="76" ry="26" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+                        <!-- Flange Bolts -->
+                        <circle cx="-62" cy="-4" r="3.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+                        <circle cx="62" cy="-4" r="3.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+                        <circle cx="-48" cy="-24" r="3" fill="#94a3b8"/>
+                        <circle cx="48" cy="-24" r="3" fill="#94a3b8"/>
+
+                        <!-- Royal Blue 360° Turntable Drum -->
+                        <rect x="-62" y="-36" width="124" height="24" fill="url(#blueDrumGrad)"/>
+                        <ellipse cx="0" cy="-12" rx="62" ry="21" fill="url(#blueDrumGrad)"/>
+                        <ellipse cx="0" cy="-36" rx="62" ry="21" fill="#3b9eff" stroke="#0f4c9c" stroke-width="1.5"/>
+
+                        <!-- 360° Rotating Drum Vernier Markers & Orange Alignment Indicator -->
+                        <g id="drumVernierMarkers">
+                            <circle id="vernier0" cx="58" cy="-24" r="4.5" fill="#f97316" stroke="#ffffff" stroke-width="1"/>
+                            <circle id="vernier1" cx="0" cy="-4" r="2.5" fill="#0f172a"/>
+                            <circle id="vernier2" cx="-58" cy="-24" r="2.5" fill="#0f172a"/>
+                            <circle id="vernier3" cx="0" cy="-44" r="2.5" fill="#0f172a"/>
+                        </g>
+
+                        <!-- Rotating Turret Column & Dual Black NEMA Stepper Motors -->
+                        <g id="turretHead">
+                            <!-- Rear NEMA Stepper Motor -->
+                            <g id="motorRear" transform="translate(-44, -84)">
+                                <rect x="-15" y="0" width="30" height="42" rx="4" fill="url(#motorDarkGrad)" stroke="#090d16" stroke-width="1.5"/>
+                                <rect x="-11" y="5" width="22" height="32" rx="2" fill="#1e293b"/>
+                            </g>
+
+                            <!-- Main Black & Blue Turret Housing -->
+                            <rect id="turretBlackBox" x="-40" y="-108" width="80" height="72" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                            <rect id="turretBluePlate" x="-18" y="-105" width="36" height="66" rx="5" fill="#1b75d0" stroke="#3b9eff" stroke-width="1"/>
+
+                            <!-- Front NEMA Stepper Motor -->
+                            <g id="motorFront" transform="translate(44, -84)">
+                                <rect x="-15" y="0" width="30" height="42" rx="4" fill="url(#motorDarkGrad)" stroke="#090d16" stroke-width="1.5"/>
+                                <rect x="-11" y="5" width="22" height="32" rx="2" fill="#1e293b"/>
+                            </g>
+
+                            <!-- Live Base Yaw Badge on Turret -->
+                            <rect x="-26" y="-56" width="52" height="17" rx="4.5" fill="rgba(15, 23, 42, 0.92)" stroke="#38bdf8" stroke-width="1"/>
+                            <text id="turretYawText" x="0" y="-44.5" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" text-anchor="middle">0°</text>
+                        </g>
+                    </g>
+
+                    <!-- Front-Arm Layer (rendered in front of base when yaw is in 345°..195°) -->
+                    <g id="armFrontLayer">
+                        <!-- Servo Cable Loom -->
+                        <path id="servoCablePath" d="M 435 325 Q 410 235 450 175 L 575 235" fill="none" stroke="#ea580c" stroke-width="3" stroke-linecap="round"/>
+
+                        <!-- Upper Arm Link (L1) & Forearm Link (L2) -->
+                        <g id="upperArmGroup">
+                            <rect id="upperArmRect" x="0" y="-17" width="165" height="34" rx="17" fill="url(#armBlueGrad)" stroke="#0f4c9c" stroke-width="1.8"/>
+                            <line id="upperArmHighlight" x1="12" y1="-10" x2="153" y2="-10" stroke="rgba(224, 242, 254, 0.7)" stroke-width="2" stroke-linecap="round"/>
+                        </g>
+
+                        <g id="forearmGroup">
+                            <rect id="forearmRect" x="0" y="-14" width="155" height="28" rx="14" fill="url(#armBlueGrad)" stroke="#0f4c9c" stroke-width="1.8"/>
+                            <line id="forearmHighlight" x1="10" y1="-8" x2="145" y2="-8" stroke="rgba(224, 242, 254, 0.7)" stroke-width="1.8" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Machined Joint Hubs (Shoulder & Elbow) -->
+                        <g id="shoulderHub" transform="translate(435, 325)">
+                            <circle cx="0" cy="0" r="16" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+                            <circle cx="0" cy="0" r="6" fill="#94a3b8"/>
+                        </g>
+                        <g id="elbowHub" transform="translate(475, 168)">
+                            <circle cx="0" cy="0" r="15" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+                            <circle cx="0" cy="0" r="5.5" fill="#94a3b8"/>
+                        </g>
+
+                        <!-- ========================================================= -->
+                        <!-- STRICT 3D LAYERED 3-FINGER SOFT GRIPPER + OBJECT ASSEMBLY -->
+                        <!-- ========================================================= -->
+
+                        <!-- LAYER A (BEHIND OBJECT): Wrist Block, Gripper Hub & Back Middle Silicone Finger -->
+                        <g id="gripperBackGroup" transform="translate(620, 235) rotate(90)">
+                            <!-- Black Wrist Joint Block -->
+                            <rect x="-6" y="-15" width="24" height="30" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+                            <!-- Metallic Coupler Ring -->
+                            <rect x="18" y="-12" width="5" height="24" fill="#94a3b8"/>
+                            <!-- Gripper Manifold Body -->
+                            <rect x="23" y="-21" width="15" height="42" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+                            <!-- Pneumatic Blue Air Tube -->
+                            <path d="M 26 -17 C 16 -32, 36 -34, 34 -21" fill="none" stroke="#3b9eff" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Back Middle Blue Silicone Finger (Strictly behind object) -->
+                            <g id="fingerBack" transform="translate(36, 0)">
+                                <path id="fingerBackPath" d="M 0 -5 L 48 -4 L 48 4 L 0 5 Z" fill="#0f4c9c" stroke="#0a356e" stroke-width="1.2" stroke-linejoin="round"/>
+                            </g>
+                        </g>
+
+                        <!-- LAYER B (MIDDLE LAYER): Soft Object Ground Shadow + Selected Soft Object -->
+                        <ellipse id="objectShadow" cx="620" cy="425" rx="22" ry="9" fill="rgba(15, 23, 42, 0.24)"/>
+                        <g id="softObjectGroup" transform="translate(620, 403)">
+                            <!-- 1. Pink Foam Ball -->
+                            <g id="obj_pinkBall">
+                                <circle cx="0" cy="0" r="22" fill="url(#pinkBallGrad)"/>
+                                <circle cx="-7" cy="-8" r="2.2" fill="rgba(255,255,255,0.45)"/>
+                                <circle cx="5" cy="-5" r="1.4" fill="rgba(255,255,255,0.3)"/>
+                                <circle cx="-3" cy="6" r="1.5" fill="rgba(255,255,255,0.25)"/>
+                            </g>
+                            <!-- 2. Fragile Egg -->
+                            <g id="obj_egg" display="none">
+                                <path d="M 0 -24 C 14 -24, 19 -2, 18 8 C 17 20, 9 23, 0 23 C -9 23, -17 20, -18 8 C -19 -2, -14 -24, 0 -24 Z" fill="url(#eggGrad)" stroke="#cbb292" stroke-width="1.2"/>
+                            </g>
+                            <!-- 3. Yellow Foam Ball -->
+                            <g id="obj_yellowBall" display="none">
+                                <circle cx="0" cy="0" r="22" fill="url(#yellowBallGrad)"/>
+                                <circle cx="-7" cy="-8" r="2.5" fill="rgba(255,255,255,0.5)"/>
+                            </g>
+                            <!-- 4. Blue Microfiber Cloth -->
+                            <g id="obj_blueCloth" display="none">
+                                <path d="M -12 -16 Q 0 -21 12 -16 L 23 19 Q 9 24 0 17 Q -9 24 -23 19 Z" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.2"/>
+                                <path d="M -6 -14 L -10 18 M 6 -14 L 10 18" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/>
+                            </g>
+                            <!-- 5. Red Toy Car -->
+                            <g id="obj_toyCar" display="none">
+                                <!-- Roof Cabin -->
+                                <path d="M -14 -4 Q -8 -18 3 -18 Q 13 -18 17 -4 Z" fill="#f87171" stroke="#b91c1c" stroke-width="1.1"/>
+                                <!-- Windows -->
+                                <path d="M -10 -4 Q -6 -14 2 -14 L 2 -4 Z" fill="#e0f2fe"/>
+                                <path d="M 4 -14 Q 10 -14 13 -4 L 4 -4 Z" fill="#e0f2fe"/>
+                                <!-- Chassis Body -->
+                                <rect x="-24" y="-5" width="48" height="16" rx="6" fill="url(#carRedGrad)" stroke="#7f1d1d" stroke-width="1.2"/>
+                                <!-- Headlight & Taillight -->
+                                <circle cx="21" cy="1" r="2.5" fill="#fef08a"/>
+                                <rect x="-24" y="-1" width="3" height="4" rx="1" fill="#fb923c"/>
+                                <!-- Wheels -->
+                                <circle cx="-13" cy="12" r="6.5" fill="#0f172a"/>
+                                <circle cx="-13" cy="12" r="2.8" fill="#cbd5e1"/>
+                                <circle cx="13" cy="12" r="6.5" fill="#0f172a"/>
+                                <circle cx="13" cy="12" r="2.8" fill="#cbd5e1"/>
+                            </g>
+                            <!-- 6. Red Tomato -->
+                            <g id="obj_tomato" display="none">
+                                <ellipse cx="0" cy="2" rx="22" ry="19" fill="url(#tomatoGrad)"/>
+                                <path d="M 0 -16 L -9 -20 L -3 -14 L -6 -10 L 0 -13 L 6 -10 L 3 -14 L 9 -20 Z" fill="#15803d"/>
+                            </g>
+                        </g>
+
+                        <!-- LAYER C (STRICTLY IN FRONT OF OBJECT): Left & Right Ribbed Silicone Fingers + Retaining Collar -->
+                        <g id="gripperFrontGroup" transform="translate(620, 235) rotate(90)">
+                            <!-- Left (Top in local tool frame) Curved Silicone Finger -->
+                            <g id="fingerLeft" transform="translate(35, -14)">
+                                <path id="fingerLeftPath" d="M 0 -6 L 50 -4 L 50 4 L 0 6 Z" fill="#1b75d0" stroke="#38bdf8" stroke-width="1.2" stroke-linejoin="round"/>
+                                <path id="fingerLeftRibs" d="M 12 -5 L 12 5 M 24 -4.5 L 24 4.5 M 36 -4 L 36 4" stroke="#0f4c9c" stroke-width="1.5"/>
+                            </g>
+                            <!-- Right (Bottom in local tool frame) Curved Silicone Finger -->
+                            <g id="fingerRight" transform="translate(35, 14)">
+                                <path id="fingerRightPath" d="M 0 -6 L 50 -4 L 50 4 L 0 6 Z" fill="#1b75d0" stroke="#38bdf8" stroke-width="1.2" stroke-linejoin="round"/>
+                                <path id="fingerRightRibs" d="M 12 -5 L 12 5 M 24 -4.5 L 24 4.5 M 36 -4 L 36 4" stroke="#0f4c9c" stroke-width="1.5"/>
+                            </g>
+                            <!-- Front Retaining Collar Cap (Anchors finger roots cleanly in front) -->
+                            <rect x="26" y="-22" width="11" height="44" rx="3.5" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+                        </g>
+                    </g>
+                </svg>
+
+                <!-- Compact Telemetry HUD -->
+                <div class="hud-box">
+                    <div class="hud-header">
+                        <span class="hud-title">SYKRO Telemetry</span>
+                        <span id="hudStatus" class="hud-status mono">360° PICK</span>
+                    </div>
+                    <div class="hud-grid mono">
+                        <div class="hud-label">Base Yaw:</div>
+                        <div id="hudYaw" class="hud-val yaw">0.0°</div>
+                        <div class="hud-label">State:</div>
+                        <div id="hudPhase" class="hud-val">01 • Ready (0°)</div>
+                        <div class="hud-label">Object:</div>
+                        <div id="hudObj" class="hud-val">Pink Ball</div>
+                        <div class="hud-label">Grip Force:</div>
+                        <div id="hudPressure" class="hud-val pressure">0.0 kPa</div>
+                        <div class="hud-label">Joints:</div>
+                        <div id="hudJoints" class="hud-val">72° / -78° / -84°</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Drag Hint -->
+                <div class="drag-hint">
+                    <span style="color:#1b75d0;">↔</span>
+                    <span>Drag left/right on stage to rotate 0°–360°</span>
+                </div>
+            </div>
+
+            <!-- 6 Selectable Delicate Objects Strip -->
+            <div class="object-bar">
+                <span class="object-bar-label">Soft Object at Station:</span>
+                <div class="object-buttons" id="objectSelector">
+                    <button data-obj="pinkBall" class="obj-btn active">● Pink Ball</button>
+                    <button data-obj="egg" class="obj-btn">🥚 Fragile Egg</button>
+                    <button data-obj="yellowBall" class="obj-btn">● Yellow Ball</button>
+                    <button data-obj="blueCloth" class="obj-btn">🧣 Blue Cloth</button>
+                    <button data-obj="toyCar" class="obj-btn">🚗 Toy Car</button>
+                    <button data-obj="tomato" class="obj-btn">🍅 Red Tomato</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar: 360° & Joint Controls -->
+        <aside>
+            <div class="control-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">360° Turntable &amp; Joint Controls</h2>
+                        <p class="card-sub">Adjust any control to test manually</p>
+                    </div>
+                    <span id="modeBadge" class="mode-badge">360° Pick</span>
+                </div>
+
+                <!-- 1. Rotating Base (0°–360°) -->
+                <div class="slider-group">
+                    <div class="slider-label-row">
+                        <span>1. Rotating Base (0°–360°)</span>
+                        <span id="valBase" class="mono slider-val">0°</span>
+                    </div>
+                    <input type="range" id="sliderBase" min="0" max="360" value="0" step="1">
+                    <div class="quick-angles mono">
+                        <button type="button" class="angle-chip" data-yaw="0">0° (A)</button>
+                        <button type="button" class="angle-chip" data-yaw="90">90° (B)</button>
+                        <button type="button" class="angle-chip" data-yaw="180">180° (C)</button>
+                        <button type="button" class="angle-chip" data-yaw="270">270° (D)</button>
+                    </div>
+                </div>
+
+                <!-- 2. Shoulder Joint -->
+                <div class="slider-group">
+                    <div class="slider-label-row">
+                        <span>2. Shoulder Joint</span>
+                        <span id="valShoulder" class="mono slider-val">72°</span>
+                    </div>
+                    <input type="range" id="sliderShoulder" min="15" max="125" value="72" step="1">
+                </div>
+
+                <!-- 3. Elbow Joint -->
+                <div class="slider-group">
+                    <div class="slider-label-row">
+                        <span>3. Elbow Joint</span>
+                        <span id="valElbow" class="mono slider-val">-78°</span>
+                    </div>
+                    <input type="range" id="sliderElbow" min="-140" max="-15" value="-78" step="1">
+                </div>
+
+                <!-- 4. Wrist Pitch -->
+                <div class="slider-group">
+                    <div class="slider-label-row">
+                        <span>4. Wrist Pitch</span>
+                        <span id="valWrist" class="mono slider-val">-84°</span>
+                    </div>
+                    <input type="range" id="sliderWrist" min="-140" max="20" value="-84" step="1">
+                </div>
+
+                <!-- 5. 3-Finger Soft Grip -->
+                <div class="slider-group divider">
+                    <div class="slider-label-row">
+                        <span>5. 3-Finger Soft Grip</span>
+                        <span id="valGrip" class="mono slider-val orange">0% (Open)</span>
+                    </div>
+                    <input type="range" id="sliderGrip" min="0" max="100" value="0" step="1">
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3 class="info-title">SYKRO Prototype Architecture</h3>
+                <ul class="info-list">
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span><strong style="color:#fff;">Instant Native SVG Rendering:</strong> Drawn directly in DOM vector space with 60fps transform kinematics—zero blank-screen risk.</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span><strong style="color:#fff;">Full 360° Turntable:</strong> Rotates smoothly through 0°, 90°, 180°, and 270° with 3D front/back occlusion sorting.</span>
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        <span><strong style="color:#fff;">Strict Gripper Depth Order:</strong> Rear middle finger stays behind the object while left &amp; right fingers wrap cleanly in front.</span>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        (function () {
+            // SVG DOM Elements
+            const svg = document.getElementById('roboSvg');
+            const armBackLayer = document.getElementById('armBackLayer');
+            const armFrontLayer = document.getElementById('armFrontLayer');
+            const yawNeedle = document.getElementById('yawNeedle');
+            const yawNeedleTip = document.getElementById('yawNeedleTip');
+
+            // Drum & Turret Elements
+            const vernier0 = document.getElementById('vernier0');
+            const vernier1 = document.getElementById('vernier1');
+            const vernier2 = document.getElementById('vernier2');
+            const vernier3 = document.getElementById('vernier3');
+            const motorRear = document.getElementById('motorRear');
+            const motorFront = document.getElementById('motorFront');
+            const turretBlackBox = document.getElementById('turretBlackBox');
+            const turretBluePlate = document.getElementById('turretBluePlate');
+            const turretYawText = document.getElementById('turretYawText');
+            const arduinoLed = document.getElementById('arduinoLed');
+
+            // Arm & Gripper Elements
+            const servoCablePath = document.getElementById('servoCablePath');
+            const upperArmGroup = document.getElementById('upperArmGroup');
+            const upperArmRect = document.getElementById('upperArmRect');
+            const upperArmHighlight = document.getElementById('upperArmHighlight');
+            const forearmGroup = document.getElementById('forearmGroup');
+            const forearmRect = document.getElementById('forearmRect');
+            const forearmHighlight = document.getElementById('forearmHighlight');
+            const shoulderHub = document.getElementById('shoulderHub');
+            const elbowHub = document.getElementById('elbowHub');
+
+            const gripperBackGroup = document.getElementById('gripperBackGroup');
+            const gripperFrontGroup = document.getElementById('gripperFrontGroup');
+            const fingerBack = document.getElementById('fingerBack');
+            const fingerBackPath = document.getElementById('fingerBackPath');
+            const fingerLeft = document.getElementById('fingerLeft');
+            const fingerLeftPath = document.getElementById('fingerLeftPath');
+            const fingerLeftRibs = document.getElementById('fingerLeftRibs');
+            const fingerRight = document.getElementById('fingerRight');
+            const fingerRightPath = document.getElementById('fingerRightPath');
+            const fingerRightRibs = document.getElementById('fingerRightRibs');
+
+            const objectShadow = document.getElementById('objectShadow');
+            const softObjectGroup = document.getElementById('softObjectGroup');
+
+            // UI Controls
+            const btnPickPlace = document.getElementById('btnPickPlace');
+            const btnSpin360 = document.getElementById('btnSpin360');
+            const btnPause = document.getElementById('btnPause');
+            const btnSpeed = document.getElementById('btnSpeed');
+            const btnReset = document.getElementById('btnReset');
+            const demoPulse = document.getElementById('demoPulse');
+            const modeBadge = document.getElementById('modeBadge');
+            const hudStatus = document.getElementById('hudStatus');
+            const hudYaw = document.getElementById('hudYaw');
+            const hudPhase = document.getElementById('hudPhase');
+            const hudObj = document.getElementById('hudObj');
+            const hudPressure = document.getElementById('hudPressure');
+            const hudJoints = document.getElementById('hudJoints');
+            const workflowDirection = document.getElementById('workflowDirection');
+            const stepCards = Array.from(document.querySelectorAll('.step-card'));
+
+            const sliderBase = document.getElementById('sliderBase');
+            const sliderShoulder = document.getElementById('sliderShoulder');
+            const sliderElbow = document.getElementById('sliderElbow');
+            const sliderWrist = document.getElementById('sliderWrist');
+            const sliderGrip = document.getElementById('sliderGrip');
+
+            const valBase = document.getElementById('valBase');
+            const valShoulder = document.getElementById('valShoulder');
+            const valElbow = document.getElementById('valElbow');
+            const valWrist = document.getElementById('valWrist');
+            const valGrip = document.getElementById('valGrip');
+
+            // 6 Selectable Delicate Objects
+            const OBJECTS = {
+                pinkBall: { name: 'Pink Ball', restH: 22, gripOffset: 0, targetKpa: 11.4, idealGrip: 65, squish: 0.14 },
+                egg: { name: 'Fragile Egg', restH: 23, gripOffset: 1, targetKpa: 7.8, idealGrip: 55, squish: 0.02 },
+                yellowBall: { name: 'Yellow Ball', restH: 22, gripOffset: 0, targetKpa: 11.0, idealGrip: 65, squish: 0.14 },
+                blueCloth: { name: 'Blue Cloth', restH: 20, gripOffset: -2, targetKpa: 9.8, idealGrip: 70, squish: 0.18 },
+                toyCar: { name: 'Toy Car', restH: 18, gripOffset: -3, targetKpa: 10.5, idealGrip: 60, squish: 0.04 },
+                tomato: { name: 'Red Tomato', restH: 20, gripOffset: 1, targetKpa: 9.3, idealGrip: 58, squish: 0.08 }
+            };
+
+            // 4 Radial Turntable Stations around 360° (Center = 435, 425; rx = 185, ry = 78)
+            const CENTER_X = 435;
+            const TABLE_Y = 425;
+            const ORBIT_RX = 185;
+            const ORBIT_RY = 78;
+            const ISO_TILT = ORBIT_RY / ORBIT_RX; // ~0.4216
+
+            const STATIONS = [
+                { id: 'A', deg: 0 },
+                { id: 'B', deg: 90 },
+                { id: 'C', deg: 180 },
+                { id: 'D', deg: 270 }
+            ];
+
+            // Simulation State
+            const state = {
+                mode: 'pickPlace', // 'pickPlace' | 'spin360' | 'manual'
+                paused: false,
+                speed: 1,
+                time: 0,
+                phase: 0,
+                phaseText: '01 • Ready (0°)',
+                selectedObj: 'pinkBall',
+                // Current joint values
+                yaw: 0,          // 0..360°
+                shoulder: 72,    // deg
+                elbow: -78,      // deg
+                wrist: -84,      // deg
+                grip: 0,         // 0..100%
+                // Target joint values
+                targetYaw: 0,
+                targetShoulder: 72,
+                targetElbow: -78,
+                targetWrist: -84,
+                targetGrip: 0,
+                // Object state
+                objState: 'station', // 'station' | 'gripped'
+                objStationIdx: 0,
+                objWx: ORBIT_RX,
+                objWz: 0,
+                objH: 22,
+                objSquish: 0,
+                // Dragging state
+                dragging: false,
+                dragStartX: 0,
+                dragStartYaw: 0
+            };
+
+            function norm360(deg) {
+                return ((deg % 360) + 360) % 360;
+            }
+
+            function lerpAngle360(curr, targ, t) {
+                const c = norm360(curr);
+                const g = norm360(targ);
+                const diff = ((g - c + 540) % 360) - 180;
+                return norm360(c + diff * t);
+            }
+
+            // Project 3D cylinder/world coordinates (wx, heightAboveTable, wz) into SVG viewBox (960x580)
+            function project3D(wx, wy, wz) {
+                const depthScale = 1 + (wz / 950) * 0.14;
+                return {
+                    x: CENTER_X + wx * depthScale,
+                    y: TABLE_Y - wy + wz * ISO_TILT,
+                    z: wz,
+                    scale: depthScale
+                };
+            }
+
+            // Planar 2-Link + Vertical-Wrist Analytical Inverse Kinematics
+            function solveRadialIK(radius, heightAboveTable, desiredYaw) {
+                const shoulderH = 100;
+                const L1 = 165;
+                const L2 = 155;
+                const toolLen = 72;
+
+                const wristR = radius;
+                const wristH = heightAboveTable + toolLen;
+                const dr = wristR - 4;
+                const dh = wristH - shoulderH;
+
+                let dist = Math.hypot(dr, dh);
+                dist = Math.min(Math.max(dist, 30), (L1 + L2) * 0.985);
+
+                const baseAng = Math.atan2(dh, dr);
+                const cosElbow = Math.min(Math.max((dist * dist - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1), 1);
+                const elbowRad = -Math.acos(cosElbow);
+
+                const k1 = L1 + L2 * Math.cos(elbowRad);
+                const k2 = L2 * Math.sin(elbowRad);
+                const shoulderRad = baseAng - Math.atan2(k2, k1);
+
+                const degS = Math.min(Math.max((shoulderRad * 180) / Math.PI, 15), 125);
+                const degE = Math.min(Math.max((elbowRad * 180) / Math.PI, -140), -15);
+                const degW = Math.min(Math.max(-90 - (degS + degE), -140), 20);
+
+                return {
+                    yaw: norm360(desiredYaw),
+                    shoulder: degS,
+                    elbow: degE,
+                    wrist: degW
+                };
+            }
+
+            // Generate curved silicone finger SVG path based on curl angle
+            function buildCurvedFingerPath(curlRad, widthBase) {
+                const segs = 4;
+                const segLen = 12.5;
+                let cx = 0, cy = 0, ang = 0;
+                const topPts = [[0, -widthBase / 2]];
+                const botPts = [[0, widthBase / 2]];
+
+                for (let i = 1; i <= segs; i++) {
+                    const t = i / segs;
+                    const w = widthBase * (1 - t * 0.28);
+                    ang += curlRad / segs;
+                    cx += Math.cos(ang) * segLen;
+                    cy += Math.sin(ang) * segLen;
+                    const nx = -Math.sin(ang) * (w / 2);
+                    const ny = Math.cos(ang) * (w / 2);
+                    topPts.push([cx + nx, cy + ny]);
+                    botPts.push([cx - nx, cy - ny]);
+                }
+
+                let d = `M ${topPts[0][0].toFixed(1)} ${topPts[0][1].toFixed(1)}`;
+                for (let i = 1; i < topPts.length; i++) {
+                    d += ` L ${topPts[i][0].toFixed(1)} ${topPts[i][1].toFixed(1)}`;
+                }
+                for (let i = botPts.length - 1; i >= 0; i--) {
+                    d += ` L ${botPts[i][0].toFixed(1)} ${botPts[i][1].toFixed(1)}`;
+                }
+                d += ' Z';
+                return d;
+            }
+
+            // Update 7-Phase Workflow Cards
+            function updateWorkflowCards(activeIdx, labelText) {
+                stepCards.forEach((card, i) => {
+                    card.classList.remove('active', 'done');
+                    if (activeIdx >= 0) {
+                        if (i === activeIdx) card.classList.add('active');
+                        else if (i < activeIdx) card.classList.add('done');
+                    }
+                });
+                if (labelText) workflowDirection.textContent = labelText;
+            }
+
+            function setMode(newMode) {
+                state.mode = newMode;
+                btnPickPlace.className = newMode === 'pickPlace' ? 'btn btn-primary' : 'btn btn-secondary';
+                btnSpin360.className = newMode === 'spin360' ? 'btn btn-accent' : 'btn btn-secondary';
+
+                if (newMode === 'pickPlace') {
+                    modeBadge.textContent = '360° Pick';
+                    modeBadge.classList.remove('manual');
+                    hudStatus.textContent = '360° PICK';
+                    hudStatus.classList.remove('manual');
+                } else if (newMode === 'spin360') {
+                    modeBadge.textContent = '360° Spin';
+                    modeBadge.classList.remove('manual');
+                    hudStatus.textContent = '360° SPIN';
+                    hudStatus.classList.remove('manual');
+                    state.phaseText = '360° Continuous Spin';
+                    updateWorkflowCards(-1, 'Mode: Continuous 360° Turntable Rotation');
+                } else {
+                    modeBadge.textContent = 'Manual';
+                    modeBadge.classList.add('manual');
+                    hudStatus.textContent = 'MANUAL';
+                    hudStatus.classList.add('manual');
+                    state.phaseText = 'Manual Control';
+                    updateWorkflowCards(-1, 'Mode: Manual 360° Joint & Yaw Control');
+                }
+            }
+
+            function resetSimulation() {
+                const spec = OBJECTS[state.selectedObj];
+                state.time = 0;
+                state.phase = 0;
+                state.objState = 'station';
+                state.objStationIdx = 0;
+                state.objWx = ORBIT_RX;
+                state.objWz = 0;
+                state.objH = spec.restH;
+                state.objSquish = 0;
+
+                const home = solveRadialIK(ORBIT_RX, 150, 0);
+                state.yaw = state.targetYaw = home.yaw;
+                state.shoulder = state.targetShoulder = home.shoulder;
+                state.elbow = state.targetElbow = home.elbow;
+                state.wrist = state.targetWrist = home.wrist;
+                state.grip = state.targetGrip = 0;
+
+                setMode('pickPlace');
+                updateWorkflowCards(0, 'Cycle: Station A (0°) → Station B (90°)');
+                syncDOM();
+            }
+
+            // 360° Pick & Place Trajectory (0° -> 90° -> 180° -> 270° -> 360°)
+            function stepPickPlace(dt) {
+                state.time += dt;
+                const legTime = 6.4;
+                const fullCircleTime = legTime * 4;
+                const t = state.time % fullCircleTime;
+                const legIdx = Math.floor(t / legTime);
+                const lt = t - legIdx * legTime;
+
+                const srcIdx = legIdx % 4;
+                const dstIdx = (legIdx + 1) % 4;
+                const srcSt = STATIONS[srcIdx];
+                const dstSt = STATIONS[dstIdx];
+                const spec = OBJECTS[state.selectedObj];
+                const graspH = spec.restH + spec.gripOffset;
+
+                const dstDegLabel = dstIdx === 0 ? '360° / 0°' : `${dstSt.deg}°`;
+                const cycleText = `Cycle: Station ${srcSt.id} (${srcSt.deg}°) → Station ${dstSt.id} (${dstDegLabel})`;
+
+                let targetH = 150;
+                let targetYaw = srcSt.deg;
+                let phaseIdx = 0;
+
+                if (lt < 0.7) {
+                    phaseIdx = 0;
+                    state.phaseText = `01 • Ready (${srcSt.deg}°)`;
+                    targetH = 150;
+                    targetYaw = srcSt.deg;
+                    state.targetGrip = 0;
+                    state.objState = 'station';
+                    state.objStationIdx = srcIdx;
+                } else if (lt < 1.65) {
+                    phaseIdx = 1;
+                    state.phaseText = `02 • Lower (${srcSt.id})`;
+                    targetH = graspH;
+                    targetYaw = srcSt.deg;
+                    state.targetGrip = 0;
+                    state.objState = 'station';
+                    state.objStationIdx = srcIdx;
+                } else if (lt < 2.35) {
+                    phaseIdx = 2;
+                    state.phaseText = `03 • Soft Grip`;
+                    targetH = graspH;
+                    targetYaw = srcSt.deg;
+                    state.targetGrip = spec.idealGrip;
+                    if (lt > 2.15) state.objState = 'gripped';
+                } else if (lt < 3.1) {
+                    phaseIdx = 3;
+                    state.phaseText = `04 • Lift Object`;
+                    targetH = graspH + 115;
+                    targetYaw = srcSt.deg;
+                    state.targetGrip = spec.idealGrip;
+                    state.objState = 'gripped';
+                } else if (lt < 4.5) {
+                    phaseIdx = 4;
+                    const p = Math.min(1, (lt - 3.1) / 1.35);
+                    const smooth = p * p * (3 - 2 * p);
+                    targetYaw = norm360(srcSt.deg + 90 * smooth);
+                    state.phaseText = `05 • Rotate ${Math.round(targetYaw)}°`;
+                    targetH = graspH + 115;
+                    state.targetGrip = spec.idealGrip;
+                    state.objState = 'gripped';
+                } else if (lt < 5.7) {
+                    phaseIdx = 5;
+                    state.phaseText = `06 • Place (${dstSt.id})`;
+                    targetH = graspH;
+                    targetYaw = dstSt.deg;
+                    if (lt < 5.15) {
+                        state.targetGrip = spec.idealGrip;
+                        state.objState = 'gripped';
+                    } else {
+                        state.targetGrip = 0;
+                        if (lt > 5.4) {
+                            state.objState = 'station';
+                            state.objStationIdx = dstIdx;
+                        }
+                    }
+                } else {
+                    phaseIdx = 6;
+                    state.phaseText = `07 • Retract (${dstSt.id})`;
+                    targetH = 150;
+                    targetYaw = dstSt.deg;
+                    state.targetGrip = 0;
+                    state.objState = 'station';
+                    state.objStationIdx = dstIdx;
+                }
+
+                if (state.phase !== phaseIdx) {
+                    state.phase = phaseIdx;
+                    updateWorkflowCards(phaseIdx, cycleText);
+                } else {
+                    workflowDirection.textContent = cycleText;
+                }
+
+                const ik = solveRadialIK(ORBIT_RX, targetH, targetYaw);
+                state.targetYaw = ik.yaw;
+                state.targetShoulder = ik.shoulder;
+                state.targetElbow = ik.elbow;
+                state.targetWrist = ik.wrist;
+            }
+
+            // Continuous 360° Turntable Spin Mode
+            function stepSpin360(dt) {
+                state.time += dt;
+                state.targetYaw = norm360(state.targetYaw + 55 * dt);
+                const waveH = 115 + Math.sin(state.time * 2.2) * 18;
+                const ik = solveRadialIK(ORBIT_RX, waveH, state.targetYaw);
+                state.targetShoulder = ik.shoulder;
+                state.targetElbow = ik.elbow;
+                state.targetWrist = ik.wrist;
+                state.phaseText = `360° Spin (${Math.round(state.yaw)}°)`;
+            }
+
+            // Update Physics & Synchronize Every SVG Transform
+            function syncDOM() {
+                const yawRad = (state.yaw * Math.PI) / 180;
+                const cosY = Math.cos(yawRad);
+                const sinY = Math.sin(yawRad);
+
+                // 1. Update Yaw Needle on Workbench
+                const tipX = CENTER_X + cosY * ORBIT_RX;
+                const tipY = TABLE_Y + sinY * ORBIT_RY;
+                yawNeedle.setAttribute('x2', tipX.toFixed(1));
+                yawNeedle.setAttribute('y2', tipY.toFixed(1));
+                yawNeedleTip.setAttribute('cx', tipX.toFixed(1));
+                yawNeedleTip.setAttribute('cy', tipY.toFixed(1));
+
+                // 2. Update 360° Blue Turntable Drum Vernier Markers & Dual Stepper Motors
+                const markers = [vernier0, vernier1, vernier2, vernier3];
+                markers.forEach((el, idx) => {
+                    const ang = yawRad + (idx * Math.PI) / 2;
+                    const mx = Math.cos(ang) * 58;
+                    const my = -24 + Math.sin(ang) * 19;
+                    el.setAttribute('cx', mx.toFixed(1));
+                    el.setAttribute('cy', my.toFixed(1));
+                    el.setAttribute('opacity', Math.sin(ang) > -0.25 ? '1' : '0.25');
+                });
+
+                // Orbiting Stepper Motors around Turret
+                const mFrontAng = yawRad + Math.PI / 2;
+                const mRearAng = yawRad - Math.PI / 2;
+                motorFront.setAttribute('transform', `translate(${(Math.cos(mFrontAng) * 44).toFixed(1)}, ${(-84 + Math.sin(mFrontAng) * 12).toFixed(1)})`);
+                motorRear.setAttribute('transform', `translate(${(Math.cos(mRearAng) * 44).toFixed(1)}, ${(-84 + Math.sin(mRearAng) * 12).toFixed(1)})`);
+
+                const turretShiftX = cosY * 4;
+                const turretW = 76 + Math.abs(sinY) * 16;
+                turretBlackBox.setAttribute('x', (-turretW / 2 + turretShiftX).toFixed(1));
+                turretBlackBox.setAttribute('width', turretW.toFixed(1));
+                turretBluePlate.setAttribute('x', (-turretW * 0.24 + turretShiftX).toFixed(1));
+                turretBluePlate.setAttribute('width', (turretW * 0.48).toFixed(1));
+                turretYawText.textContent = `${Math.round(state.yaw) % 360}°`;
+
+                // Blinking Arduino LED
+                arduinoLed.setAttribute('fill', Math.sin(state.time * 10) > 0 ? '#22c55e' : '#15803d');
+
+                // 3. Forward Kinematics in 3D Cylindrical Space
+                const L1 = 165;
+                const L2 = 155;
+                const toolLen = 72;
+
+                const a1 = (state.shoulder * Math.PI) / 180;
+                const a2 = a1 + (state.elbow * Math.PI) / 180;
+                const a3 = a2 + (state.wrist * Math.PI) / 180;
+
+                const r0 = 4, h0 = 100;
+                const r1 = r0 + Math.cos(a1) * L1;
+                const h1 = h0 + Math.sin(a1) * L1;
+                const r2 = r1 + Math.cos(a2) * L2;
+                const h2 = h1 + Math.sin(a2) * L2;
+                const rTcp = r2 + Math.cos(a3) * toolLen;
+                const hTcp = h2 + Math.sin(a3) * toolLen;
+
+                const p0 = project3D(cosY * r0, h0, sinY * r0);
+                const p1 = project3D(cosY * r1, h1, sinY * r1);
+                const p2 = project3D(cosY * r2, h2, sinY * r2);
+                const pTcp = project3D(cosY * rTcp, hTcp, sinY * rTcp);
+
+                // Depth sort: Move arm into back layer when rotated behind the turret (195°..345°)
+                const armBehindBase = sinY < -0.25;
+                if (armBehindBase && armBackLayer.children.length === 0) {
+                    while (armFrontLayer.firstChild) {
+                        armBackLayer.appendChild(armFrontLayer.firstChild);
+                    }
+                } else if (!armBehindBase && armFrontLayer.children.length === 0) {
+                    while (armBackLayer.firstChild) {
+                        armFrontLayer.appendChild(armBackLayer.firstChild);
+                    }
+                }
+
+                // Update Upper Arm Link Transform
+                const uLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+                const uAng = (Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI;
+                upperArmGroup.setAttribute('transform', `translate(${p0.x.toFixed(1)}, ${p0.y.toFixed(1)}) rotate(${uAng.toFixed(2)})`);
+                upperArmRect.setAttribute('width', Math.max(20, uLen).toFixed(1));
+                upperArmHighlight.setAttribute('x2', Math.max(14, uLen - 12).toFixed(1));
+
+                // Update Forearm Link Transform
+                const fLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+                const fAng = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
+                forearmGroup.setAttribute('transform', `translate(${p1.x.toFixed(1)}, ${p1.y.toFixed(1)}) rotate(${fAng.toFixed(2)})`);
+                forearmRect.setAttribute('width', Math.max(20, fLen).toFixed(1));
+                forearmHighlight.setAttribute('x2', Math.max(12, fLen - 10).toFixed(1));
+
+                // Joint Hubs & Cable Path
+                shoulderHub.setAttribute('transform', `translate(${p0.x.toFixed(1)}, ${p0.y.toFixed(1)})`);
+                elbowHub.setAttribute('transform', `translate(${p1.x.toFixed(1)}, ${p1.y.toFixed(1)})`);
+                const midCx = (p0.x + p1.x) * 0.5 - 10;
+                const midCy = (p0.y + p1.y) * 0.5 - 12;
+                servoCablePath.setAttribute('d', `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} Q ${midCx.toFixed(1)} ${midCy.toFixed(1)} ${p1.x.toFixed(1)} ${(p1.y - 8).toFixed(1)} L ${p2.x.toFixed(1)} ${(p2.y - 6).toFixed(1)}`);
+
+                // 4. Gripper Back & Front Layer Transforms (Strict 3D Layering)
+                const toolAngDeg = (Math.atan2(pTcp.y - p2.y, pTcp.x - p2.x) * 180) / Math.PI;
+                const gScale = p2.scale;
+                const gripperTransform = `translate(${p2.x.toFixed(1)}, ${p2.y.toFixed(1)}) rotate(${toolAngDeg.toFixed(2)}) scale(${gScale.toFixed(3)})`;
+                gripperBackGroup.setAttribute('transform', gripperTransform);
+                gripperFrontGroup.setAttribute('transform', gripperTransform);
+
+                // Silicone Finger Articulation (Curved Flexing)
+                const gNorm = state.grip / 100;
+                const spreadDeg = 32 - gNorm * 25;
+                const curlRad = 0.08 + gNorm * 0.88;
+
+                fingerBack.setAttribute('transform', `translate(36, 0)`);
+                fingerBackPath.setAttribute('d', buildCurvedFingerPath(0.05 + gNorm * 0.45, 10));
+
+                fingerLeft.setAttribute('transform', `translate(35, -14) rotate(${(-spreadDeg).toFixed(1)})`);
+                fingerLeftPath.setAttribute('d', buildCurvedFingerPath(curlRad, 11.5));
+                fingerLeftRibs.setAttribute('transform', `rotate(${(curlRad * 26).toFixed(1)})`);
+
+                fingerRight.setAttribute('transform', `translate(35, 14) rotate(${spreadDeg.toFixed(1)})`);
+                fingerRightPath.setAttribute('d', buildCurvedFingerPath(-curlRad, 11.5));
+                fingerRightRibs.setAttribute('transform', `rotate(${(-curlRad * 26).toFixed(1)})`);
+
+                // 5. Update Soft Object Position & Elastic Squish
+                const spec = OBJECTS[state.selectedObj];
+                if (state.objState === 'station') {
+                    const st = STATIONS[state.objStationIdx];
+                    const stRad = (st.deg * Math.PI) / 180;
+                    state.objWx = Math.cos(stRad) * ORBIT_RX;
+                    state.objWz = Math.sin(stRad) * ORBIT_RX;
+                    state.objH = spec.restH;
+                } else {
+                    state.objWx = cosY * rTcp;
+                    state.objWz = sinY * rTcp;
+                    state.objH = hTcp - spec.gripOffset;
+                }
+
+                const targetSquish = Math.max(0, (state.grip - 32) / 68) * spec.squish;
+                state.objSquish += (targetSquish - state.objSquish) * 0.25;
+
+                const objScr = project3D(state.objWx, state.objH, state.objWz);
+                const gndScr = project3D(state.objWx, 0, state.objWz);
+                const hFactor = Math.max(0.35, 1 - state.objH / 260);
+
+                objectShadow.setAttribute('cx', gndScr.x.toFixed(1));
+                objectShadow.setAttribute('cy', gndScr.y.toFixed(1));
+                objectShadow.setAttribute('rx', (22 * objScr.scale * hFactor).toFixed(1));
+                objectShadow.setAttribute('ry', (9 * objScr.scale * hFactor).toFixed(1));
+                objectShadow.setAttribute('opacity', (0.26 * hFactor).toFixed(2));
+
+                const objRot = state.objState === 'gripped' ? toolAngDeg - 90 : 0;
+                const sx = objScr.scale * (1 - state.objSquish);
+                const sy = objScr.scale * (1 + state.objSquish * 0.75);
+                softObjectGroup.setAttribute(
+                    'transform',
+                    `translate(${objScr.x.toFixed(1)}, ${objScr.y.toFixed(1)}) rotate(${objRot.toFixed(2)}) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`
+                );
+
+                // 6. Sync Sliders & Telemetry HUD
+                const dispYaw = Math.round(state.yaw) % 360;
+                sliderBase.value = dispYaw;
+                sliderShoulder.value = Math.round(state.shoulder);
+                sliderElbow.value = Math.round(state.elbow);
+                sliderWrist.value = Math.round(state.wrist);
+                sliderGrip.value = Math.round(state.grip);
+
+                valBase.textContent = `${dispYaw}°`;
+                valShoulder.textContent = `${Math.round(state.shoulder)}°`;
+                valElbow.textContent = `${Math.round(state.elbow)}°`;
+                valWrist.textContent = `${Math.round(state.wrist)}°`;
+                valGrip.textContent = `${Math.round(state.grip)}%`;
+
+                const kpa = ((state.grip / spec.idealGrip) * spec.targetKpa).toFixed(1);
+                hudYaw.textContent = `${state.yaw.toFixed(1)}°`;
+                hudPhase.textContent = state.phaseText;
+                hudObj.textContent = spec.name;
+                hudPressure.textContent = `${kpa} kPa`;
+                hudJoints.textContent = `${Math.round(state.shoulder)}° / ${Math.round(state.elbow)}° / ${Math.round(state.wrist)}°`;
+            }
+
+            // Main Animation Loop
+            let lastTs = 0;
+            function animate(ts) {
+                if (!lastTs) lastTs = ts;
+                const dt = Math.min((ts - lastTs) / 1000, 0.05) * state.speed;
+                lastTs = ts;
+
+                if (!state.paused) {
+                    if (state.mode === 'pickPlace') {
+                        stepPickPlace(dt);
+                    } else if (state.mode === 'spin360') {
+                        stepSpin360(dt);
+                    }
+                }
+
+                const lerp = 1 - Math.exp(-10 * dt);
+                if (state.mode === 'spin360' && !state.paused) {
+                    state.yaw = state.targetYaw;
+                } else {
+                    state.yaw = lerpAngle360(state.yaw, state.targetYaw, lerp);
+                }
+                state.shoulder += (state.targetShoulder - state.shoulder) * lerp;
+                state.elbow += (state.targetElbow - state.elbow) * lerp;
+                state.wrist += (state.targetWrist - state.wrist) * lerp;
+                state.grip += (state.targetGrip - state.grip) * lerp;
+
+                syncDOM();
+                requestAnimationFrame(animate);
+            }
+
+            // Event Listeners
+            btnPickPlace.addEventListener('click', () => {
+                state.paused = false;
+                btnPause.textContent = 'Pause';
+                demoPulse.classList.remove('paused');
+                setMode('pickPlace');
+            });
+
+            btnSpin360.addEventListener('click', () => {
+                state.paused = false;
+                btnPause.textContent = 'Pause';
+                demoPulse.classList.remove('paused');
+                const spec = OBJECTS[state.selectedObj];
+                state.objState = 'gripped';
+                state.targetGrip = spec.idealGrip;
+                setMode('spin360');
+            });
+
+            btnPause.addEventListener('click', () => {
+                state.paused = !state.paused;
+                btnPause.textContent = state.paused ? 'Resume' : 'Pause';
+                demoPulse.classList.toggle('paused', state.paused);
+            });
+
+            btnSpeed.addEventListener('click', () => {
+                state.speed = state.speed === 1 ? 2 : 1;
+                btnSpeed.textContent = `${state.speed}x`;
+            });
+
+            btnReset.addEventListener('click', () => {
+                state.paused = false;
+                btnPause.textContent = 'Pause';
+                demoPulse.classList.remove('paused');
+                resetSimulation();
+            });
+
+            // Sliders & Quick 0° / 90° / 180° / 270° Buttons
+            sliderBase.addEventListener('input', (e) => {
+                setMode('manual');
+                state.targetYaw = parseFloat(e.target.value);
+            });
+            document.querySelectorAll('.angle-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setMode('manual');
+                    state.targetYaw = parseFloat(btn.dataset.yaw);
+                });
+            });
+            sliderShoulder.addEventListener('input', (e) => {
+                setMode('manual');
+                state.targetShoulder = parseFloat(e.target.value);
+            });
+            sliderElbow.addEventListener('input', (e) => {
+                setMode('manual');
+                state.targetElbow = parseFloat(e.target.value);
+            });
+            sliderWrist.addEventListener('input', (e) => {
+                setMode('manual');
+                state.targetWrist = parseFloat(e.target.value);
+            });
+            sliderGrip.addEventListener('input', (e) => {
+                setMode('manual');
+                state.targetGrip = parseFloat(e.target.value);
+                if (state.targetGrip < 25) state.objState = 'station';
+            });
+
+            // 6 Soft Object Selector Buttons
+            document.querySelectorAll('.obj-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.obj-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.selectedObj = btn.dataset.obj;
+
+                    Object.keys(OBJECTS).forEach(key => {
+                        const el = document.getElementById(`obj_${key}`);
+                        if (el) el.setAttribute('display', key === state.selectedObj ? 'inline' : 'none');
+                    });
+
+                    resetSimulation();
+                });
+            });
+
+            // Drag Left/Right directly on SVG Stage to Spin 0°–360°
+            svg.addEventListener('pointerdown', (e) => {
+                state.dragging = true;
+                state.dragStartX = e.clientX;
+                state.dragStartYaw = state.yaw;
+                setMode('manual');
+                svg.setPointerCapture(e.pointerId);
+            });
+            svg.addEventListener('pointermove', (e) => {
+                if (!state.dragging) return;
+                const dx = e.clientX - state.dragStartX;
+                state.targetYaw = norm360(state.dragStartYaw + dx * 0.55);
+            });
+            svg.addEventListener('pointerup', (e) => {
+                state.dragging = false;
+                if (svg.hasPointerCapture(e.pointerId)) {
+                    svg.releasePointerCapture(e.pointerId);
+                }
+            });
+
+            // Start immediately
+            resetSimulation();
+            requestAnimationFrame(animate);
+        })();
+    </script>
+</body>
+</html>
